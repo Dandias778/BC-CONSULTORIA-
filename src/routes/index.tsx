@@ -85,13 +85,23 @@ const GoldBtn = ({ href, children }: { href: string; children: React.ReactNode }
 function Index() {
   const [modo, setModo] = useState("Todos");
   const [local, setLocal] = useState("Todos");
+  const [destino, setDestino] = useState("Todos os destinos");
+  const [checkin, setCheckin] = useState("");
+  const [checkout, setCheckout] = useState("");
+  const [hospedes, setHospedes] = useState("2");
+  const buscar = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    setModo("Todos");
+    setLocal(destino === "Todos os destinos" ? "Todos" : destino);
+    document.getElementById("imoveis")?.scrollIntoView({ behavior: "smooth" });
+  };
   const lista = imoveis.filter((i) => (modo === "Todos" || i.modo === modo) && (local === "Todos" || i.local === local));
 
   return (
     <div className="bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <a href="#topo"><img src="/bc-logo.png" alt="BC Consultoria e Treinamentos" width={64} height={48} className="h-12 w-auto" /></a>
+          <a href="#topo"><img src="/bc-logo.png" alt="BC Consultoria — Hospedagem e Turismo" width={120} height={56} className="h-14 w-auto" /></a>
           <nav className="hidden gap-8 text-sm text-muted-foreground md:flex">
             {NAV.map(([l, id]) => (
               <a key={id} href={`#${id}`} className="transition-colors hover:text-primary">{l}</a>
@@ -126,9 +136,48 @@ function Index() {
               <GoldBtn href={WA}>Falar no WhatsApp</GoldBtn>
               <a href="#imoveis" className="rounded-md border border-border px-6 py-3 text-sm font-semibold hover:border-primary">Ver imóveis</a>
             </div>
-            <p className="mt-6 text-sm text-muted-foreground">★ 4,9/5 · mais de 3.500 hóspedes · Reserva acompanhada por concierge</p>
           </div>
           <img src="/bc-logo.png" alt="" className="mx-auto hidden w-full max-w-md drop-shadow-2xl md:block" />
+        </div>
+
+        <div className="mx-auto max-w-6xl px-6 pb-16 md:pb-24">
+          <form onSubmit={buscar} aria-label="Buscar hospedagem" className="rounded-2xl border border-white/40 bg-[#e9e3da]/80 p-1.5 shadow-2xl backdrop-blur-md">
+            <div className="grid gap-px overflow-hidden rounded-xl bg-[#d9d2c7] md:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
+              {([
+                ["Destino", "busca-destino"],
+                ["Check-in", "busca-checkin"],
+                ["Check-out", "busca-checkout"],
+                ["Hóspedes", "busca-hospedes"],
+              ] as const).map(([rotulo, id]) => (
+                <label key={id} htmlFor={id} className="block bg-white px-5 py-3.5 text-[#1c1a17]">
+                  <span className="block text-[10px] font-medium tracking-[0.2em] text-[#6b655c] uppercase">{rotulo}</span>
+                  {id === "busca-destino" && (
+                    <select id={id} value={destino} onChange={(e) => setDestino(e.target.value)} className="mt-1 w-full bg-transparent text-base outline-none">
+                      {["Todos os destinos", "Asa Sul", "Lago Sul", "Águas Claras", "Asa Norte"].map((d) => <option key={d}>{d}</option>)}
+                    </select>
+                  )}
+                  {id === "busca-checkin" && (
+                    <input id={id} type="date" value={checkin} max={checkout || undefined} onChange={(e) => setCheckin(e.target.value)} style={{ colorScheme: "light" }} className="mt-1 w-full bg-transparent text-base outline-none" />
+                  )}
+                  {id === "busca-checkout" && (
+                    <input id={id} type="date" value={checkout} min={checkin || undefined} onChange={(e) => setCheckout(e.target.value)} style={{ colorScheme: "light" }} className="mt-1 w-full bg-transparent text-base outline-none" />
+                  )}
+                  {id === "busca-hospedes" && (
+                    <select id={id} value={hospedes} onChange={(e) => setHospedes(e.target.value)} className="mt-1 w-full bg-transparent text-base outline-none">
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} {n === 1 ? "hóspede" : "hóspedes"}</option>)}
+                    </select>
+                  )}
+                </label>
+              ))}
+              <button type="submit" className="flex items-center justify-center gap-2 bg-[#0f2e33] px-8 py-5 text-xs font-semibold tracking-[0.2em] text-white uppercase transition-colors hover:bg-[#143b41]">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                Buscar imóveis
+              </button>
+            </div>
+          </form>
+          <p className="mt-6 text-center text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
+            4,9/5 · mais de 3.500 hóspedes <span className="mx-3 inline-block h-px w-10 bg-muted-foreground/50 align-middle" /> Reserva acompanhada por concierge
+          </p>
         </div>
       </section>
 
@@ -284,7 +333,7 @@ function Index() {
       <footer className="border-t border-border">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <img src="/bc-logo.png" alt="BC Consultoria e Treinamentos" className="h-16 w-auto" loading="lazy" />
+            <img src="/bc-logo.png" alt="BC Consultoria — Hospedagem e Turismo" className="h-20 w-auto" loading="lazy" />
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">Hospedagem, hotelaria, translado e soluções imobiliárias no Distrito Federal e Entorno desde 2020.</p>
           </div>
           <div>
